@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 from keyscope.capture.evdev_backend import EvdevBackend
@@ -25,11 +24,10 @@ class TestEvdevBackend:
     ) -> None:
         mock_find.return_value = []
         b = EvdevBackend()
-        try:
+        import pytest
+
+        with pytest.raises(RuntimeError, match="no keyboard"):
             b.start(lambda ev: None)
-            assert False, "should have raised"
-        except RuntimeError as e:
-            assert "no keyboard" in str(e)
 
     def test_stop_clears_state(self) -> None:
         b = EvdevBackend()
@@ -41,13 +39,13 @@ class TestEvdevBackend:
 
 class TestVkMapping:
     def test_key_names_populated(self) -> None:
-        from keyscope.capture.evdev_backend import _init_mappings, _KEY_NAMES
+        from keyscope.capture.evdev_backend import _KEY_NAMES, _init_mappings
 
         _init_mappings()
         assert len(_KEY_NAMES) > 0
 
     def test_modifier_codes_populated(self) -> None:
-        from keyscope.capture.evdev_backend import _init_mappings, _MODIFIER_CODES
+        from keyscope.capture.evdev_backend import _MODIFIER_CODES, _init_mappings
 
         _init_mappings()
         assert len(_MODIFIER_CODES) > 0

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from keyscope.models import ClipboardEvent, KeyEvent, SessionInfo
@@ -44,7 +44,7 @@ class TestFilterEvents:
     def test_filter_by_time_after(self, tmp_path: Path) -> None:
         path = _write_test_log(tmp_path)
         events = load_events([path], "pw")
-        after = datetime(2026, 1, 15, 10, 0, 1, tzinfo=timezone.utc)
+        after = datetime(2026, 1, 15, 10, 0, 1, tzinfo=UTC)
         filtered = filter_events(events, after=after)
         key_events = [e for e in filtered if isinstance(e, KeyEvent)]
         assert all(e.key in ("b", "c", "d") for e in key_events)

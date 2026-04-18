@@ -4,9 +4,8 @@ from __future__ import annotations
 
 import base64
 import json
-import os
 import threading
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -48,11 +47,11 @@ class LogWriter:
         self._key = derive_key(self._passphrase, self._salt)
         self._file_counter += 1
 
-        ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+        ts = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
         name = f"keyscope_{ts}_{self._file_counter:03d}.enc"
         self._file_path = self._output_dir / name
         self._file = open(self._file_path, "wb")  # noqa: SIM115
-        self._file_start = datetime.now(timezone.utc).timestamp()
+        self._file_start = datetime.now(UTC).timestamp()
 
         header = {
             "magic": MAGIC.decode(),
@@ -86,7 +85,7 @@ class LogWriter:
     def _needs_rotation(self) -> bool:
         if self._file is None or self._file_path is None:
             return False
-        now = datetime.now(timezone.utc).timestamp()
+        now = datetime.now(UTC).timestamp()
         if now - self._file_start >= self._rotation_age:
             return True
         try:

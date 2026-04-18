@@ -57,17 +57,17 @@ class TestWriteReadRoundTrip:
         assert reader.session.backend_name == "evdev"
 
     def test_wrong_passphrase_fails(self, tmp_path: Path) -> None:
+        import pytest
+        from cryptography.exceptions import InvalidTag
+
         writer = LogWriter(tmp_path, passphrase="right")
         writer.start_session(SessionInfo.create("pynput"))
         writer.write_event(KeyEvent.now("z"))
         writer.close()
 
         reader = LogReader(list(tmp_path.glob("*.enc"))[0], passphrase="wrong")
-        try:
+        with pytest.raises(InvalidTag):
             list(reader.events())
-            assert False, "should have raised"
-        except Exception:
-            pass
 
     def test_total_events_counter(self, tmp_path: Path) -> None:
         writer = LogWriter(tmp_path, passphrase="p")
@@ -94,12 +94,11 @@ class TestWriteReadRoundTrip:
 
 class TestLogReaderValidation:
     def test_bad_magic_raises(self, tmp_path: Path) -> None:
+        import pytest
+
         bad_file = tmp_path / "bad.enc"
         bad_file.write_text('{"magic": "WRONG", "version": 1, "salt": "AAAA"}\n')
 
         reader = LogReader(bad_file, passphrase="x")
-        try:
+        with pytest.raises(ValueError, match="bad magic"):
             list(reader.events())
-            assert False, "should have raised"
-        except ValueError as e:
-            assert "bad magic" in str(e)

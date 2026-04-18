@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sys
 import threading
-from typing import Callable
+from collections.abc import Callable
 
 from keyscope.capture.base import CaptureBackend
 from keyscope.models import KeyEvent
@@ -32,16 +32,13 @@ def _init_mappings() -> None:
     _MODIFIER_CODES.update(modifier_map)
 
     for code, names in ecodes.KEY.items():
-        if isinstance(names, (list, tuple)):
-            label = names[0]
-        else:
-            label = names
+        label = names[0] if isinstance(names, (list, tuple)) else names
         label = str(label).replace("KEY_", "").lower()
         _KEY_NAMES[code] = label
 
 
 def _find_keyboards() -> list[str]:
-    from evdev import InputDevice, list_devices, ecodes  # type: ignore[import-untyped]
+    from evdev import InputDevice, ecodes, list_devices  # type: ignore[import-untyped]
 
     paths: list[str] = []
     for path in list_devices():
@@ -91,7 +88,8 @@ class EvdevBackend(CaptureBackend):
         ev_key: int,
         callback: Callable[[KeyEvent], None],
     ) -> None:
-        from evdev import InputDevice, categorize, KeyEvent as EvKeyEvent  # type: ignore[import-untyped]
+        from evdev import InputDevice, categorize  # type: ignore[import-untyped]
+        from evdev import KeyEvent as EvKeyEvent
 
         assert isinstance(dev, InputDevice)
         for event in dev.read_loop():
@@ -100,17 +98,17 @@ class EvdevBackend(CaptureBackend):
             if event.type != ev_key:
                 continue
             key_event = categorize(event)
-            code = key_event.scancode
+            code = key_event.scancode  # type: ignore[union-attr]
 
             if code in _MODIFIER_CODES:
                 mod = _MODIFIER_CODES[code]
-                if key_event.keystate == EvKeyEvent.key_down:
+                if key_event.keystate == EvKeyEvent.key_down:  # type: ignore[union-attr]
                     self._modifiers_held.add(mod)
-                elif key_event.keystate == EvKeyEvent.key_up:
+                elif key_event.keystate == EvKeyEvent.key_up:  # type: ignore[union-attr]
                     self._modifiers_held.discard(mod)
                 continue
 
-            if key_event.keystate != EvKeyEvent.key_down:
+            if key_event.keystate != EvKeyEvent.key_down:  # type: ignore[union-attr]
                 continue
 
             key_name = _KEY_NAMES.get(code, f"unknown_{code}")

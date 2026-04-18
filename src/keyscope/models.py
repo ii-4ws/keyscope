@@ -5,7 +5,7 @@ from __future__ import annotations
 import platform
 import socket
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import keyscope
@@ -27,7 +27,7 @@ class KeyEvent:
         window_pid: int | None = None,
     ) -> KeyEvent:
         return KeyEvent(
-            timestamp=datetime.now(timezone.utc).isoformat(),
+            timestamp=datetime.now(UTC).isoformat(),
             key=key,
             modifiers=modifiers or [],
             window_title=window_title,
@@ -64,7 +64,7 @@ class ClipboardEvent:
     @staticmethod
     def now(content_hash: str, content_preview: str = "") -> ClipboardEvent:
         return ClipboardEvent(
-            timestamp=datetime.now(timezone.utc).isoformat(),
+            timestamp=datetime.now(UTC).isoformat(),
             content_hash=content_hash,
             content_preview=content_preview,
         )
@@ -97,7 +97,7 @@ class SessionInfo:
     @staticmethod
     def create(backend_name: str) -> SessionInfo:
         return SessionInfo(
-            start_time=datetime.now(timezone.utc).isoformat(),
+            start_time=datetime.now(UTC).isoformat(),
             hostname=socket.gethostname(),
             platform=platform.system(),
             backend_name=backend_name,

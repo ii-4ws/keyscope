@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import logging
 import signal
-import sys
-from datetime import datetime, timezone
 from typing import Any
 
 from keyscope.capture import CaptureBackend, get_backend

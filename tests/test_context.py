@@ -6,7 +6,6 @@ import time
 from unittest.mock import MagicMock, patch
 
 from keyscope.context.clipboard import ClipboardWatcher
-from keyscope.context.window import get_active_window
 from keyscope.models import ClipboardEvent
 
 

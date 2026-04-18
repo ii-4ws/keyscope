@@ -7,7 +7,7 @@ import logging
 import subprocess
 import sys
 import threading
-from typing import Callable
+from collections.abc import Callable
 
 from keyscope.models import ClipboardEvent
 
@@ -33,12 +33,12 @@ def _get_clipboard_win32() -> str | None:
 
         user32 = ctypes.windll.user32  # type: ignore[attr-defined]
         kernel32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
-        CF_UNICODETEXT = 13
+        cf_unicode = 13
 
         if not user32.OpenClipboard(None):
             return None
         try:
-            handle = user32.GetClipboardData(CF_UNICODETEXT)
+            handle = user32.GetClipboardData(cf_unicode)
             if not handle:
                 return None
             ptr = kernel32.GlobalLock(handle)

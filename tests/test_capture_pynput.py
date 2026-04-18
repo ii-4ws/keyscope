@@ -5,7 +5,6 @@ from __future__ import annotations
 from unittest.mock import MagicMock, patch
 
 from keyscope.capture.pynput_backend import PynputBackend
-from keyscope.models import KeyEvent
 
 
 class TestPynputBackend:
@@ -59,13 +58,12 @@ class TestBackendFactory:
         assert b.name == "evdev"
 
     def test_get_unknown_raises(self) -> None:
+        import pytest
+
         from keyscope.capture import get_backend
 
-        try:
+        with pytest.raises(ValueError, match="unknown backend"):
             get_backend("nonexistent")
-            assert False, "should have raised"
-        except ValueError:
-            pass
 
     def test_auto_returns_backend(self) -> None:
         from keyscope.capture import get_backend

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import sys
 import threading
-from typing import Callable
+from collections.abc import Callable
 
 from keyscope.capture.base import CaptureBackend
 from keyscope.models import KeyEvent
@@ -72,7 +72,7 @@ class Win32Backend(CaptureBackend):
         import ctypes
         import ctypes.wintypes
 
-        HOOKPROC = ctypes.CFUNCTYPE(
+        hook_proc_type = ctypes.CFUNCTYPE(
             ctypes.wintypes.LPARAM,
             ctypes.c_int,
             ctypes.wintypes.WPARAM,
@@ -101,7 +101,7 @@ class Win32Backend(CaptureBackend):
                     )
             return user32.CallNextHookEx(self._hook_handle, n_code, w_param, l_param)
 
-        self._proc_ref = HOOKPROC(_hook_proc)
+        self._proc_ref = hook_proc_type(_hook_proc)
 
         def _run() -> None:
             self._hook_handle = user32.SetWindowsHookExW(

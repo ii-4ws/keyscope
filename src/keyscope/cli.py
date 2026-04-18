@@ -4,10 +4,8 @@ from __future__ import annotations
 
 import logging
 import os
-import sys
 from datetime import datetime
 from pathlib import Path
-from typing import Optional
 
 import typer
 from rich.console import Console
@@ -27,9 +25,9 @@ console = Console()
 @app.command()
 def capture(
     backend: str = typer.Option("auto", help="Capture backend: auto, evdev, win32, pynput."),
-    config: Optional[str] = typer.Option(None, help="Path to YAML config file."),
+    config: str | None = typer.Option(None, help="Path to YAML config file."),
     output_dir: str = typer.Option("./keyscope_logs", help="Directory for encrypted log files."),
-    passphrase: Optional[str] = typer.Option(None, help="Encryption passphrase (prompted if omitted)."),
+    passphrase: str | None = typer.Option(None, help="Encryption passphrase."),
     no_clipboard: bool = typer.Option(False, help="Disable clipboard monitoring."),
 ) -> None:
     """Start keystroke capture."""
@@ -69,17 +67,18 @@ def capture(
 
 @app.command()
 def view(
-    log_file: Optional[str] = typer.Option(None, help="Path to a single .enc log file."),
-    log_dir: Optional[str] = typer.Option(None, help="Directory containing .enc log files."),
-    passphrase: Optional[str] = typer.Option(None, help="Decryption passphrase (prompted if omitted)."),
-    filter_window: Optional[str] = typer.Option(None, help="Filter by window title (substring)."),
-    filter_after: Optional[str] = typer.Option(None, help="Show events after this ISO timestamp."),
-    filter_before: Optional[str] = typer.Option(None, help="Show events before this ISO timestamp."),
+    log_file: str | None = typer.Option(None, help="Path to a single .enc log file."),
+    log_dir: str | None = typer.Option(None, help="Directory containing .enc log files."),
+    passphrase: str | None = typer.Option(None, help="Decryption passphrase."),
+    filter_window: str | None = typer.Option(None, help="Filter by window title (substring)."),
+    filter_after: str | None = typer.Option(None, help="Show events after this ISO timestamp."),
+    filter_before: str | None = typer.Option(None, help="Show events before this ISO timestamp."),
     stats: bool = typer.Option(False, help="Show session statistics."),
-    export_json: Optional[str] = typer.Option(None, help="Export filtered events to JSON file."),
+    export_json: str | None = typer.Option(None, help="Export filtered events to JSON file."),
 ) -> None:
     """Decrypt and view captured logs."""
-    from keyscope.viewer import compute_stats, export_json as do_export, filter_events, load_events
+    from keyscope.viewer import compute_stats, filter_events, load_events
+    from keyscope.viewer import export_json as do_export
 
     paths: list[Path] = []
     if log_file:
@@ -119,7 +118,7 @@ def view(
         _print_events(filtered)
 
 
-def _print_events(events: list[KeyEvent | ClipboardEvent | object]) -> None:
+def _print_events(events: list[KeyEvent | ClipboardEvent]) -> None:
     table = Table(show_header=True)
     table.add_column("Time", style="dim", width=25)
     table.add_column("Type", width=10)
@@ -140,7 +139,9 @@ def _print_events(events: list[KeyEvent | ClipboardEvent | object]) -> None:
             table.add_row(
                 ev.timestamp[:19],
                 "[yellow]clipboard[/yellow]",
-                ev.content_preview[:20] + "..." if len(ev.content_preview) > 20 else ev.content_preview,
+                (ev.content_preview[:20] + "...")
+                if len(ev.content_preview) > 20
+                else ev.content_preview,
                 "",
                 "",
             )
