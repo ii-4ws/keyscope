@@ -1,0 +1,9 @@
+# keyscope default configuration
+
+backend: auto            # auto | evdev | win32 | pynput
+output_dir: ./keyscope_logs
+rotation_size_mb: 5
+rotation_age_minutes: 60
+clipboard_poll_seconds: 2
+clipboard_enabled: true
+log_level: INFO
